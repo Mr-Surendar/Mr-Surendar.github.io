@@ -1598,89 +1598,440 @@ body:not(.loaded)::after {
   }
 }
 
-/* Dino Game – Fully Blended */
-.dino-wrapper {
-  margin-top: 100px;
-  position: relative;
-  padding: 0;
-  width: 100%;
-  max-width: 600px;
-  background: transparent;
-  border: none;
-  box-shadow: none;
-}
-.contact-content {
-  display: grid;
-  grid-template-columns: 1fr 1.3fr; 
-  gap: 4rem;
-  align-items: start;
+
+/* =========================================================
+   XO GAME — UPDATED LAYOUT, BOARD & VICTORY POPUP
+   Replace the old XO GAME CSS section with this block.
+   ========================================================= */
+
+/* Contact section layout */
+.contact .contact-content {
+  grid-template-columns: minmax(0, 1fr) minmax(340px, 390px) !important;
+  align-items: center !important;
+  gap: clamp(2rem, 5vw, 4rem) !important;
 }
 
-.dino-ground {
-  width: 100%;
+.contact .contact-content .contact-form.xo-wrapper {
+  display: block !important;
+  width: 100% !important;
+  max-width: 390px !important;
+  min-width: 0 !important;
+  margin: 0 auto !important;
+  padding: 12px !important;
+  border-radius: 24px !important;
+  box-sizing: border-box !important;
+  background: linear-gradient(145deg, #edf5ff, #dceaff) !important;
+  border: 1px solid #d8e7fb !important;
+  box-shadow: 0 18px 45px rgba(30, 64, 175, .10) !important;
 }
 
-#dinoCanvas {
-  width: 100%;
-  height: 260px;
-  display: block;
+/* Main game card */
+.contact .xo-wrapper .xo-game {
+  position: relative !important;
+  isolation: isolate !important;
+  width: 100% !important;
+  max-width: none !important;
+  min-width: 0 !important;
+  padding: clamp(16px, 3vw, 24px) !important;
+  overflow: hidden !important;
+  border: 1px solid rgba(255, 255, 255, .9) !important;
+  border-radius: 19px !important;
+  background: rgba(255, 255, 255, .92) !important;
+  box-shadow: 0 8px 24px rgba(30, 64, 175, .06) !important;
+  box-sizing: border-box !important;
 }
 
-/* Start / Restart Button – fully transparent */
-.dino-btn {
-  position: absolute;
-  bottom: 150px;
-  left: 50%;
-  transform: translateX(-50%);
+/* Scoreboard */
+.contact .xo-wrapper .xo-scoreboard {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) 1px minmax(0, 1fr) !important;
+  align-items: stretch !important;
+  gap: 10px !important;
+  width: 100% !important;
+  margin: 16px 0 18px !important;
+}
 
+.contact .xo-wrapper .xo-scoreboard::before {
+  content: "" !important;
+  grid-column: 2 !important;
+  grid-row: 1 !important;
+  align-self: center !important;
+  width: 1px !important;
+  height: 42px !important;
+  background: #d8e4f5 !important;
+}
+
+.contact .xo-wrapper #xo-player-x,
+.contact .xo-wrapper .xo-scoreboard .xo-player:first-child {
+  grid-column: 1 !important;
+  grid-row: 1 !important;
+}
+
+.contact .xo-wrapper #xo-player-o,
+.contact .xo-wrapper .xo-scoreboard .xo-player:last-child {
+  grid-column: 3 !important;
+  grid-row: 1 !important;
+}
+
+.contact .xo-wrapper .xo-player {
+  display: grid !important;
+  grid-template-columns: 22px minmax(0, 1fr) !important;
+  grid-template-rows: auto auto !important;
+  align-items: center !important;
+  gap: 1px 7px !important;
+  min-width: 0 !important;
+  margin: 0 !important;
+  padding: 10px 8px !important;
+  border: 1px solid #e0eaf8 !important;
+  border-radius: 13px !important;
+  background: #f8fbff !important;
+  box-sizing: border-box !important;
+}
+
+.contact .xo-wrapper .xo-player .xo-symbol {
+  grid-column: 1 !important;
+  grid-row: 1 / span 2 !important;
+  font-size: 22px !important;
+  line-height: 1 !important;
+}
+
+.contact .xo-wrapper .xo-player span:nth-child(2) {
+  grid-column: 2 !important;
+  grid-row: 1 !important;
+  min-width: 0 !important;
+  white-space: nowrap !important;
+  font-size: 11px !important;
+  line-height: 1.35 !important;
+  color: #64748b !important;
+}
+
+.contact .xo-wrapper .xo-player strong {
+  grid-column: 2 !important;
+  grid-row: 2 !important;
+  font-size: 16px !important;
+  line-height: 1.2 !important;
+  color: #172b4d !important;
+}
+
+/* Game status */
+.contact .xo-wrapper .xo-status {
+  margin: 10px 0 14px !important;
+  min-height: 24px !important;
+  text-align: center !important;
+  color: #334155 !important;
+  font-size: .9rem !important;
+  font-weight: 650 !important;
+}
+
+/* Tic-Tac-Toe board */
+.contact .xo-wrapper .xo-board {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  grid-template-rows: repeat(3, minmax(0, 1fr)) !important;
+  gap: 8px !important;
+  width: 100% !important;
+  max-width: 270px !important;
+  aspect-ratio: 1 / 1 !important;
+  height: auto !important;
+  margin: 0 auto !important;
+  padding: 0 !important;
+  border: 0 !important;
   background: transparent !important;
-  border: none;
-  outline: none;
-
-  padding: 0;
-  margin: 0;
-
-  color: rgb(4, 4, 4);
-  font-weight: 500;
-  font-size: 0.95rem;
-  cursor: pointer;
-
-  box-shadow: none;
-
-  appearance: none;
-  -webkit-appearance: none;
-  -moz-appearance: none;
-
-  user-select: none;
 }
 
-.dino-btn:focus,
-.dino-btn:active {
-  outline: none;
-  box-shadow: none;
-  background: transparent;
+.contact .xo-wrapper .xo-board .xo-cell,
+.contact .xo-wrapper .xo-board button {
+  appearance: none !important;
+  -webkit-appearance: none !important;
+  display: grid !important;
+  place-items: center !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  aspect-ratio: 1 / 1 !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border: 1px solid #dbe7f8 !important;
+  border-radius: 15px !important;
+  background: linear-gradient(145deg, #fff, #f3f7ff) !important;
+  color: #2563eb !important;
+  font-family: inherit !important;
+  font-size: clamp(2rem, 5vw, 3rem) !important;
+  font-weight: 800 !important;
+  line-height: 1 !important;
+  text-align: center !important;
+  cursor: pointer !important;
+  box-shadow: 0 4px 12px rgba(37, 99, 235, .05) !important;
+  transition:
+    background .18s ease,
+    border-color .18s ease,
+    transform .18s ease,
+    box-shadow .18s ease !important;
 }
 
-.dino-btn:hover {
-  filter: drop-shadow(0 0 10px rgba(59, 130, 246, 0.4));
+.contact .xo-wrapper .xo-board .xo-cell:hover:not(:disabled),
+.contact .xo-wrapper .xo-board button:hover:not(:disabled) {
+  border-color: #8bb8ff !important;
+  background: #edf5ff !important;
+  transform: translateY(-2px) !important;
+  box-shadow: 0 8px 18px rgba(37, 99, 235, .11) !important;
 }
 
+.contact .xo-wrapper .xo-board .xo-cell:disabled,
+.contact .xo-wrapper .xo-board button:disabled {
+  opacity: 1 !important;
+  cursor: default !important;
+}
 
-#dinoCanvas {
-  /* fade on left & right edges */
-  -webkit-mask-image: linear-gradient(
-    to right,
-    transparent 0%,
-    black 12%,
-    black 88%,
-    transparent 100%
-  );
+.contact .xo-wrapper .xo-board .is-x {
+  color: #2563eb !important;
+}
 
-  mask-image: linear-gradient(
-    to right,
-    transparent 0%,
-    black 12%,
-    black 88%,
-    transparent 100%
-  );
+.contact .xo-wrapper .xo-board .is-o {
+  color: #0891b2 !important;
+}
+
+.contact .xo-wrapper .xo-board .is-winning {
+  border-color: #60a5fa !important;
+  background: linear-gradient(145deg, #dbeafe, #eff6ff) !important;
+  box-shadow:
+    inset 0 0 0 2px rgba(37, 99, 235, .12),
+    0 5px 14px rgba(37, 99, 235, .08) !important;
+}
+
+/* Bottom actions: hide the original button after JS moves it */
+.contact .xo-wrapper .xo-actions {
+  display: none !important;
+}
+
+/* Hint */
+.contact .xo-wrapper .xo-hint {
+  margin: 12px 0 0 !important;
+  color: #8190a8 !important;
+  text-align: center !important;
+  font-size: .75rem !important;
+}
+
+/* Victory overlay */
+.contact .xo-wrapper .xo-game .xo-win-overlay {
+  position: absolute !important;
+  inset: 0 !important;
+  z-index: 100 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 100% !important;
+  height: 100% !important;
+  margin: 0 !important;
+  padding: 16px !important;
+  box-sizing: border-box !important;
+  background: rgba(18, 39, 75, .38) !important;
+  backdrop-filter: blur(8px) !important;
+  -webkit-backdrop-filter: blur(8px) !important;
+  opacity: 0 !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+  transition: opacity .25s ease, visibility .25s ease !important;
+}
+
+.contact .xo-wrapper .xo-game .xo-win-overlay.show {
+  opacity: 1 !important;
+  visibility: visible !important;
+  pointer-events: auto !important;
+}
+
+/* Popup card */
+.contact .xo-wrapper .xo-win-card {
+  position: relative !important;
+  z-index: 2 !important;
+  width: 100% !important;
+  max-width: 270px !important;
+  margin: 0 !important;
+  padding: 24px 18px !important;
+  border: 1px solid rgba(255, 255, 255, .9) !important;
+  border-radius: 22px !important;
+  background: linear-gradient(145deg, #fff, #eff5ff) !important;
+  box-shadow: 0 22px 60px rgba(8, 30, 70, .24) !important;
+  text-align: center !important;
+  box-sizing: border-box !important;
+  transform: translateY(10px) scale(.94) !important;
+  transition: transform .25s ease !important;
+}
+
+.contact .xo-wrapper .xo-win-overlay.show .xo-win-card {
+  transform: translateY(0) scale(1) !important;
+}
+
+.contact .xo-wrapper .xo-win-icon {
+  display: grid !important;
+  place-items: center !important;
+  width: 58px !important;
+  height: 58px !important;
+  margin: 0 auto 12px !important;
+  border-radius: 18px !important;
+  background: #e5efff !important;
+  color: #2563eb !important;
+  font-size: 30px !important;
+}
+
+.contact .xo-wrapper .xo-win-card h3 {
+  margin: 0 0 7px !important;
+  color: #172f5b !important;
+  font-size: 22px !important;
+  line-height: 1.25 !important;
+  font-weight: 800 !important;
+}
+
+.contact .xo-wrapper .xo-win-card p {
+  margin: 0 !important;
+  color: #60718b !important;
+  font-size: 13px !important;
+  line-height: 1.6 !important;
+}
+
+/* Popup message and Play Again button */
+.contact .xo-wrapper .xo-win-next {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 14px !important;
+  width: 100% !important;
+  margin: 18px 0 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+  color: #1d5ed7 !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+}
+
+.contact .xo-wrapper .xo-next-message {
+  margin: 0 !important;
+  color: #60718b !important;
+  font-size: 13px !important;
+  line-height: 1.5 !important;
+  text-align: center !important;
+}
+
+/* Supports both the original .xo-restart and JS-added class */
+.contact .xo-wrapper .xo-win-next .xo-restart,
+.contact .xo-wrapper .xo-win-next .xo-popup-restart {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 100% !important;
+  min-height: 42px !important;
+  padding: 11px 18px !important;
+  border: 0 !important;
+  border-radius: 12px !important;
+  background: linear-gradient(135deg, #3478f6, #2148b4) !important;
+  color: #fff !important;
+  font-family: inherit !important;
+  font-size: 14px !important;
+  font-weight: 700 !important;
+  line-height: 1.4 !important;
+  cursor: pointer !important;
+  box-shadow: 0 7px 18px rgba(37, 99, 235, .22) !important;
+  opacity: 0 !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+  transform: translateY(8px) scale(.97) !important;
+  transition:
+    opacity .25s ease,
+    transform .25s ease,
+    box-shadow .25s ease,
+    filter .25s ease !important;
+}
+
+/* Button appears only when the popup is open */
+.contact .xo-wrapper .xo-win-overlay.show .xo-win-next .xo-restart,
+.contact .xo-wrapper .xo-win-overlay.show .xo-win-next .xo-popup-restart {
+  opacity: 1 !important;
+  visibility: visible !important;
+  pointer-events: auto !important;
+  transform: translateY(0) scale(1) !important;
+  animation: xoRestartPop .35s ease both !important;
+}
+
+.contact .xo-wrapper .xo-win-next .xo-restart:hover,
+.contact .xo-wrapper .xo-win-next .xo-popup-restart:hover {
+  filter: brightness(1.08) !important;
+  transform: translateY(-2px) !important;
+  box-shadow: 0 10px 24px rgba(37, 99, 235, .3) !important;
+}
+
+.contact .xo-wrapper .xo-win-next .xo-restart:active,
+.contact .xo-wrapper .xo-win-next .xo-popup-restart:active {
+  transform: translateY(0) scale(.99) !important;
+}
+
+/* Confetti layer */
+.contact .xo-wrapper .xo-confetti-layer {
+  position: absolute !important;
+  inset: 0 !important;
+  z-index: 1 !important;
+  overflow: hidden !important;
+  pointer-events: none !important;
+}
+
+/* Popup button animation */
+@keyframes xoRestartPop {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* Responsive layout */
+@media (max-width: 768px) {
+  .contact .contact-content {
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 2rem !important;
+  }
+
+  .contact .contact-content .contact-form.xo-wrapper {
+    max-width: 390px !important;
+    margin: 8px auto 0 !important;
+  }
+}
+
+@media (max-width: 420px) {
+  .contact .contact-content .contact-form.xo-wrapper {
+    padding: 8px !important;
+  }
+
+  .contact .xo-wrapper .xo-game {
+    padding: 14px !important;
+  }
+
+  .contact .xo-wrapper .xo-board {
+    gap: 6px !important;
+    max-width: 100% !important;
+  }
+
+  .contact .xo-wrapper .xo-board .xo-cell,
+  .contact .xo-wrapper .xo-board button {
+    border-radius: 11px !important;
+  }
+
+  .contact .xo-wrapper .xo-win-card {
+    max-width: 260px !important;
+    padding: 20px 16px !important;
+  }
+}
+
+/* Respect reduced-motion preferences */
+@media (prefers-reduced-motion: reduce) {
+  .contact .xo-wrapper .xo-win-overlay,
+  .contact .xo-wrapper .xo-win-card,
+  .contact .xo-wrapper .xo-win-next .xo-restart,
+  .contact .xo-wrapper .xo-win-next .xo-popup-restart {
+    animation: none !important;
+    transition: none !important;
+  }
 }

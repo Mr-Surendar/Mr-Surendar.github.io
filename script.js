@@ -248,173 +248,379 @@ function openHclFinalYear() {
 }
 
 
-const canvas = document.getElementById("dinoCanvas");
-const ctx = canvas.getContext("2d");
-const btn = document.getElementById("dinoBtn");
 
-canvas.width = canvas.offsetWidth;
-canvas.height = 260;
+ // Modern Tic-Tac-Toe game
 
-// Game state
-let running = false;
-let gameOver = false;
-let score = 0;
+(() => {
+    const board = document.getElementById("xo-board");
+    if (!board || board.dataset.aiInitialized === "true") return;
 
-// Ground
-const groundY = 210;
+    board.dataset.aiInitialized = "true";
 
-// Dino 
-const dino = {
-  x: canvas.width - 100, 
-  y: groundY,
-  size: 40,
-  vy: 0,
-  jump: -13,
-  gravity: 0.6,
-  grounded: true
-};
+    const cells = [...board.querySelectorAll(".xo-cell")];
+    const status = document.getElementById("xo-status");
+    const restart = document.getElementById("xo-restart");
+    const scoreHuman = document.getElementById("xo-score-x");
+    const scoreAI = document.getElementById("xo-score-o");
+    const playerXCard = document.getElementById("xo-player-x");
+    const playerOCard = document.getElementById("xo-player-o");
 
-// Cactus 🌵
-const cactus = {
-  x: -40,                // START LEFT
-  y: groundY,
-  size: 28,
-  speed: 3.2
-};
+    const HUMAN = "You";
+    const BOT = "ME";
 
-// Clouds (shapes – unchanged)
-const clouds = [
-  { x: 200, y: 60 },
-  { x: 450, y: 90 }
-];
+    let humanSymbol = "X";
+    let aiSymbol = "O";
+    let humanWins = 0;
+    let aiWins = 0;
+    let gameOver = false;
+    let roundId = 0;
 
-// Start / Restart
-btn.onclick = () => {
-  running = true;
-  gameOver = false;
-  score = 0;
-  btn.style.display = "none";
+    const lines = [
+        [0, 1, 2], [3, 4, 5], [6, 7, 8],
+        [0, 3, 6], [1, 4, 7], [2, 5, 8],
+        [0, 4, 8], [2, 4, 6]
+    ];
 
-  dino.y = groundY;
-  dino.vy = 0;
-  dino.grounded = true;
+    // Create the victory popup.
+    let overlay = document.getElementById("xo-win-overlay");
 
-  cactus.x = -40;
-};
+    if (!overlay) {
+        overlay = document.createElement("div");
+        overlay.id = "xo-win-overlay";
+        overlay.className = "xo-win-overlay";
 
-// Jump
-document.addEventListener("keydown", (e) => {
-  if (e.code === "Space" && running && dino.grounded) {
-    dino.vy = dino.jump;
-    dino.grounded = false;
-  }
-});
+        overlay.innerHTML = `
+            <div class="xo-confetti-layer"></div>
+            <div class="xo-win-card" role="status" aria-live="polite">
+                <div class="xo-win-icon">🏆</div>
+                <h3 class="xo-win-title">Amazing!</h3>
+                <p class="xo-win-message"></p>
+                <div class="xo-win-next">
+                    <p class="xo-next-message"></p>
+                </div>
+            </div>
+        `;
 
-// Collision
-function hit() {
-  return (
-    cactus.x + cactus.size > dino.x &&
-    cactus.x < dino.x + dino.size - 6 &&
-    dino.y >= cactus.y - cactus.size + 6
-  );
-}
-
-
-// Draw ground
-function drawGround() {
-  ctx.beginPath();
-  ctx.moveTo(0, groundY);
-  ctx.lineTo(canvas.width, groundY);
-  ctx.strokeStyle = "#9ca3af";
-  ctx.stroke();
-}
-
-// Draw sun
-function drawSun() {
-  ctx.beginPath();
-  ctx.arc(50, 40, 16, 0, Math.PI * 2);
-  ctx.fillStyle = "#FDB813";
-  ctx.fill();
-}
-
-// Draw clouds
-function drawClouds() {
-  ctx.fillStyle = "#e5e7eb";
-  clouds.forEach(c => {
-    ctx.beginPath();
-    ctx.arc(c.x, c.y, 14, 0, Math.PI * 2);
-    ctx.arc(c.x + 18, c.y + 5, 18, 0, Math.PI * 2);
-    ctx.fill();
-
-    c.x += 0.25; // slow right movement
-    if (c.x > canvas.width + 60) c.x = -60;
-  });
-}
-
-// Draw score
-function drawScore() {
-  ctx.font = "16px Inter, sans-serif";
-  ctx.fillStyle = "#374151";
-  ctx.fillText(`Score: ${score}`, canvas.width - 110, 24);
-}
-
-// Draw Dino 
-function drawDino() {
-  ctx.font = "45px serif";
-  ctx.textBaseline = "alphabetic";
-  ctx.fillText("🦖", dino.x, dino.y);
-}
-
-// Draw cactus 
-function drawCactus() {
-  ctx.font = "28px serif";
-  ctx.textBaseline = "alphabetic";
-  ctx.fillText("🌵", cactus.x, cactus.y);
-}
-
-// Game loop
-function loop() {
-  ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-  drawSun();
-  drawClouds();
-  drawGround();
-  drawScore();
-  drawDino();
-
-  if (running && !gameOver) {
-    score++;
-
-    // Dino physics
-    dino.vy += dino.gravity;
-    dino.y += dino.vy;
-
-    if (dino.y >= groundY) {
-      dino.y = groundY;
-      dino.grounded = true;
+        board.closest(".xo-game").appendChild(overlay);
     }
 
-    // Cactus movement LEFT → RIGHT
-    cactus.x += cactus.speed;
-    if (cactus.x > canvas.width + cactus.size) {
-      cactus.x = -40;
+    const confettiLayer = overlay.querySelector(".xo-confetti-layer");
+    const winIcon = overlay.querySelector(".xo-win-icon");
+    const winTitle = overlay.querySelector(".xo-win-title");
+    const winMessage = overlay.querySelector(".xo-win-message");
+    const winNext = overlay.querySelector(".xo-win-next");
+
+    // Support an existing popup as well.
+    let nextMessage = overlay.querySelector(".xo-next-message");
+
+    if (!nextMessage && winNext) {
+        nextMessage = document.createElement("p");
+        nextMessage.className = "xo-next-message";
+        winNext.prepend(nextMessage);
     }
 
-    drawCactus();
-
-    // Collision
-    if (hit()) {
-      gameOver = true;
-      running = false;
-      btn.innerText = "Start Over";
-      btn.style.display = "block";
+    // Put the existing Play Again button inside the popup.
+    if (restart && winNext) {
+        restart.classList.add("xo-popup-restart");
+        winNext.appendChild(restart);
     }
-  }
 
-  requestAnimationFrame(loop);
-}
+    function getWinner(state) {
+        return lines.find(([a, b, c]) =>
+            state[a] &&
+            state[a] === state[b] &&
+            state[b] === state[c]
+        );
+    }
 
-loop();
+    // Keep player names AND scores attached to the actual player.
+    function renderRoles() {
+        const xSymbol = playerXCard.querySelector(".xo-symbol");
+        const oSymbol = playerOCard.querySelector(".xo-symbol");
+        const xLabel = playerXCard.querySelectorAll("span")[1];
+        const oLabel = playerOCard.querySelectorAll("span")[1];
+
+        xSymbol.textContent = "×";
+        oSymbol.textContent = "○";
+
+        // Identify who is currently playing each symbol.
+        xLabel.textContent = humanSymbol === "X" ? HUMAN : BOT;
+        oLabel.textContent = humanSymbol === "O" ? HUMAN : BOT;
+
+        // The score follows the player, not the X/O symbol.
+        scoreHuman.textContent =
+            humanSymbol === "X" ? humanWins : aiWins;
+
+        scoreAI.textContent =
+            humanSymbol === "O" ? humanWins : aiWins;
+
+        playerXCard.classList.toggle(
+            "active",
+            !gameOver && humanSymbol === "X"
+        );
+
+        playerOCard.classList.toggle(
+            "active",
+            !gameOver && humanSymbol === "O"
+        );
+    }
+
+    // Unbeatable AI using minimax.
+    function minimax(state, maximizing, depth = 0) {
+        const line = getWinner(state);
+
+        if (line) {
+            const winner = state[line[0]];
+
+            if (winner === aiSymbol) return 10 - depth;
+            if (winner === humanSymbol) return depth - 10;
+        }
+
+        if (state.every(Boolean)) return 0;
+
+        let best = maximizing ? -Infinity : Infinity;
+        const symbol = maximizing ? aiSymbol : humanSymbol;
+
+        for (let i = 0; i < 9; i++) {
+            if (state[i]) continue;
+
+            state[i] = symbol;
+            const score = minimax(state, !maximizing, depth + 1);
+            state[i] = "";
+
+            best = maximizing
+                ? Math.max(best, score)
+                : Math.min(best, score);
+        }
+
+        return best;
+    }
+
+    function getBestMove() {
+        const state = cells.map(cell => cell.textContent);
+        let bestScore = -Infinity;
+        let choices = [];
+
+        for (let i = 0; i < 9; i++) {
+            if (state[i]) continue;
+
+            state[i] = aiSymbol;
+            const score = minimax(state, false);
+            state[i] = "";
+
+            if (score > bestScore) {
+                bestScore = score;
+                choices = [i];
+            } else if (score === bestScore) {
+                choices.push(i);
+            }
+        }
+
+        return choices[
+            Math.floor(Math.random() * choices.length)
+        ];
+    }
+
+    function makeMove(index, symbol) {
+        const cell = cells[index];
+
+        cell.textContent = symbol;
+        cell.classList.toggle("xo-o", symbol === "O");
+        cell.setAttribute(
+            "aria-label",
+            `Cell ${index + 1}: ${symbol}`
+        );
+    }
+
+    function burstConfetti() {
+        confettiLayer.innerHTML = "";
+
+        const colors = [
+            "#1769ff", "#805ad5", "#f6b73c",
+            "#ff6685", "#21b8a6", "#8ab8ff"
+        ];
+
+        for (let i = 0; i < 65; i++) {
+            const piece = document.createElement("span");
+            piece.className = "xo-confetti";
+
+            piece.style.setProperty("--x", `${Math.random() * 100}%`);
+            piece.style.setProperty("--w", `${5 + Math.random() * 6}px`);
+            piece.style.setProperty("--h", `${8 + Math.random() * 9}px`);
+
+            piece.style.setProperty(
+                "--c",
+                colors[Math.floor(Math.random() * colors.length)]
+            );
+
+            piece.style.setProperty(
+                "--duration",
+                `${1.6 + Math.random() * 1.4}s`
+            );
+
+            piece.style.setProperty(
+                "--delay",
+                `${Math.random() * 0.45}s`
+            );
+
+            piece.style.setProperty(
+                "--drift",
+                `${-100 + Math.random() * 200}px`
+            );
+
+            piece.style.setProperty(
+                "--rotation",
+                `${360 + Math.random() * 900}deg`
+            );
+
+            confettiLayer.appendChild(piece);
+        }
+    }
+
+    function showVictory(title, message, icon, nextText) {
+        winTitle.textContent = title;
+        winMessage.textContent = message;
+        winIcon.textContent = icon;
+        nextMessage.textContent = nextText;
+
+        overlay.classList.remove("show");
+        burstConfetti();
+
+        requestAnimationFrame(() => {
+            overlay.classList.add("show");
+        });
+    }
+
+    function finishRound(winnerLine, winner) {
+        gameOver = true;
+
+        if (winnerLine) {
+            winnerLine.forEach(index => {
+                cells[index].classList.add("xo-winning");
+            });
+
+            if (winner === humanSymbol) {
+                humanWins++;
+
+                status.textContent = "😤 You beat the ME!";
+
+                showVictory(
+                    "YOU WIN!",
+                    "Brilliant move! You outplayed the bot.",
+                    "🏆",
+                    `Next round: You play ${aiSymbol}`
+                );
+            } else {
+                aiWins++;
+
+                status.textContent = "Haa haa I won!";
+
+                showVictory(
+                    "Haa haa... I WON!",
+                    "I got you this time. Ready for a rematch?",
+                    "😉",
+                    `Next round: You play ${aiSymbol}`
+                );
+            }
+        } else {
+            status.textContent = "It's a draw! Try another round.";
+
+            showVictory(
+                "IT'S A DRAW!",
+                "A close match! Give it another shot.",
+                "🤝",
+                `Next round: You play ${aiSymbol}`
+            );
+        }
+
+        // Switch symbols for the next round.
+        [humanSymbol, aiSymbol] = [aiSymbol, humanSymbol];
+
+        // Refresh labels and scores after switching symbols.
+        renderRoles();
+    }
+
+    function checkGameEnd() {
+        const state = cells.map(cell => cell.textContent);
+        const line = getWinner(state);
+
+        if (line) {
+            finishRound(line, state[line[0]]);
+            return true;
+        }
+
+        if (state.every(Boolean)) {
+            finishRound(null, null);
+            return true;
+        }
+
+        return false;
+    }
+
+    function humanMove(index) {
+        if (gameOver || cells[index].textContent) return;
+
+        makeMove(index, humanSymbol);
+
+        if (checkGameEnd()) return;
+
+        status.textContent = "🤔 Hmm... Let me think...";
+        playerXCard.classList.remove("active");
+        playerOCard.classList.remove("active");
+
+        const thisRound = roundId;
+
+        setTimeout(() => {
+            if (thisRound !== roundId || gameOver) return;
+
+            const move = getBestMove();
+            if (move === undefined) return;
+
+            makeMove(move, aiSymbol);
+
+            if (checkGameEnd()) return;
+
+            status.textContent = "Your turn — make your move!";
+            renderRoles();
+        }, 350);
+    }
+
+    function resetGame() {
+        roundId++;
+        gameOver = false;
+
+        overlay.classList.remove("show");
+        confettiLayer.innerHTML = "";
+
+        cells.forEach((cell, index) => {
+            cell.textContent = "";
+            cell.classList.remove("xo-o", "xo-winning");
+            cell.setAttribute("aria-label", `Cell ${index + 1}`);
+        });
+
+        status.textContent = `Your turn — you play ${humanSymbol}`;
+
+        renderRoles();
+    }
+
+    cells.forEach((cell, index) => {
+        cell.addEventListener("click", () => humanMove(index));
+    });
+
+    if (restart) {
+        restart.addEventListener("click", resetGame);
+    }
+
+    overlay.addEventListener("click", event => {
+        if (event.target === overlay) {
+            overlay.classList.remove("show");
+        }
+    });
+
+    renderRoles();
+    resetGame();
+})();
+
 
 
 // Enhanced typing animation for hero title
